@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AquaWatch — Protótipo Wear OS</title>
   <meta name="description" content="Protótipo clicável do conceito AquaWatch para Wear OS — case study de UX por Trícia Linewberg." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,77 +15,19 @@
   <!-- Disclaimer / créditos (canto superior esquerdo) -->
   <aside class="credit" aria-label="Aviso e créditos do projeto">
     <span class="credit__label">PT</span>
-    <p class="credit__body">Produto fictício. Este conceito não possui qualquer relação com a Aqua. Criado para fins de estudo em Wear OS. Caso necessário, será removido do case study.</p>
+    <p class="credit__body">Produto fictício. Este conceito não possui vínculo oficial com AQUA ou JAN3. Criado para fins de estudo em Wear OS. Caso necessário, será removido do case study.</p>
     <p class="credit__cred">AquaWatch Concept · Trícia Linewberg, UX Designer</p>
 
     <span class="credit__label">EN</span>
-    <p class="credit__body">Fictional product. This concept has no relation to Aqua. Created for study purposes in Wear OS. If necessary, it will be removed from the case study.</p>
+    <p class="credit__body">Fictional product. This concept is not affiliated with AQUA or JAN3. Created for study purposes in Wear OS. If necessary, it will be removed from the case study.</p>
     <p class="credit__cred">AquaWatch Concept · Trícia Linewberg, UX Designer</p>
   </aside>
 
   <main class="stage">
-
-    <!-- Relógio -->
-    <div class="device">
-      <div class="device__bezel">
-        <div class="viewport" id="viewport" role="application" aria-label="Tela do relógio AquaWatch">
-
-          <div class="screen is-active" id="screen1"><img src="assets/screen1.png" alt="AquaWatch — tela inicial" draggable="false" /></div>
-          <div class="screen" id="screen2"><img src="assets/screen2.png" alt="Conectando carteira" draggable="false" /></div>
-          <div class="screen" id="screen3"><img src="assets/screen3.png" alt="Saldo — 25.420 L-sats" draggable="false" /></div>
-          <div class="screen" id="screen3_1"><img src="assets/screen3_1.png" alt="Saldo em dólar — $17.31" draggable="false" /></div>
-          <div class="screen" id="screen4"><img src="assets/screen4.png" alt="Limite de gasto" draggable="false" /></div>
-          <div class="screen" id="screen5"><img src="assets/screen5.png" alt="Histórico de transações" draggable="false" /></div>
-          <div class="screen" id="screen5_1"><img src="assets/screen5_1.png" alt="Histórico de transações (rolagem)" draggable="false" /></div>
-          <div class="screen" id="screen6"><img src="assets/screen6.png" alt="Pagamento aprovado" draggable="false" /></div>
-          <div class="screen" id="screen6_1"><img src="assets/screen6_1.png" alt="Pagamento aprovado" draggable="false" /></div>
-          <div class="screen" id="screen6_2"><img src="assets/screen6_2.png" alt="Novo saldo após pagamento" draggable="false" /></div>
-          <div class="screen" id="screen7"><img src="assets/screen7.png" alt="Pagamento recusado" draggable="false" /></div>
-          <div class="screen" id="screen7_1"><img src="assets/screen7_1.png" alt="Pagamento recusado" draggable="false" /></div>
-
-          <div class="screen" id="screen8">
-            <img src="assets/screen8.png" alt="Sair da conta" draggable="false" />
-            <button class="hotspot" data-action="logout" style="top:37%;left:9%;width:82%;height:26%" aria-label="Logout"></button>
-          </div>
-
-          <div class="screen" id="screen9">
-            <img src="assets/screen9.png" alt="Confirme a digital para pagar" draggable="false" />
-            <button class="hotspot" data-action="pay-anyway" style="top:8%;left:6%;width:88%;height:64%" aria-label="Confirmar pagamento com a digital"></button>
-            <button class="hotspot" data-action="cancel" style="top:76%;left:6%;width:88%;height:20%" aria-label="Cancelar"></button>
-          </div>
-
-          <!-- Anel girando (conexão — Screen 2) -->
-          <div class="spinner" id="spinner" aria-hidden="true"></div>
-          <!-- Brilho NFC ao aproximar do leitor -->
-          <div class="nfc-flash" id="nfcFlash" aria-hidden="true"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Control panel / simulations -->
-    <section class="panel" aria-label="Prototype controls">
-      <div class="panel__block">
-        <h2 class="panel__title">Simulate payment <span>· tap to pay</span></h2>
-        <p class="panel__hint">As if you tapped the watch on the payment terminal (from the home screen).</p>
-        <div class="panel__btns">
-          <button class="sim sim--ok"    data-sim="ok">✓ Approved</button>
-          <button class="sim sim--fail"  data-sim="fail">✕ Declined</button>
-          <button class="sim sim--limit" data-sim="limit">⚠ Above limit</button>
-        </div>
-      </div>
-
-      <div class="panel__block">
-        <h2 class="panel__title">Navigation</h2>
-        <p class="panel__hint">
-          <b>Drag</b> the watch (← → ↑ ↓) or use the <b>arrow keys</b>.<br />
-          <b>Tap</b> the watch to toggle the balance (screens 3 ↔ 3.1).
-        </p>
-        <button class="restart" data-action="restart">↺ Restart flow</button>
-      </div>
-    </section>
-
+    <header><h1>AquaWatch</h1><p>Wear OS · Independent concept / Conceito independente</p><button id="language" type="button">English</button></header>
+    <div class="device"><div class="viewport" id="viewport" aria-label="AquaWatch"><section id="watch" aria-live="polite"></section></div></div>
+    <section class="panel"><h2 id="scenarioTitle">Cenários de demonstração</h2><div id="scenarios"></div><p id="hint">Use Tab e Enter para navegar. Nenhum pagamento real é realizado.</p></section>
   </main>
-
   <script src="app.js"></script>
 </body>
 </html>
