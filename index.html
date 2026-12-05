@@ -8,18 +8,262 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>:root{color-scheme:dark;--surface:#123047;--primary:#00c7f9;--text:#f6f7f8;--secondary:#b2c4d2;--success:#12bcb2;--warning:#ffc20a;--error:#ff7777}*{box-sizing:border-box}body{margin:0;padding:24px;font-family:Roboto,Inter,system-ui,sans-serif;color:var(--text);background:linear-gradient(145deg,#10354b,#092338 60%,#051526);min-height:100vh}main{max-width:720px;margin:auto;text-align:center}h1{margin:8px 0}p{line-height:1.5;color:var(--secondary)}.credit{max-width:720px;margin:0 auto 24px;border-left:2px solid var(--primary);padding-left:16px;font-size:13px}.credit__label{font-weight:bold;color:var(--primary)}.device{margin:24px auto;width:264px;height:264px;border:12px solid #202d38;border-radius:50%;box-shadow:0 16px 40px #0005}.viewport{width:240px;height:240px;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,#10354b,#092338,#051526)}#watch{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 0}#watch h2{font-size:16px;margin:0;max-width:150px}#watch p{font-size:13px;margin:0;max-width:148px;line-height:1.25}#watch strong{font-size:23px}button{font:inherit;color:var(--text);background:var(--surface);border:1px solid transparent;border-radius:24px;min-height:48px;padding:8px 14px;cursor:pointer}button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}button:disabled{opacity:.55;cursor:default}#watch button{width:138px;font-size:14px;padding:4px 6px}#watch button.primary{background:var(--primary);color:#080d11;font-weight:700}#watch.menu{gap:3px}#watch.menu button{width:115px}#watch .step{display:flex;gap:4px}#watch .step button{width:48px}#watch .actions{display:flex;gap:4px}#watch .actions button{width:66px}.panel{margin:24px auto;max-width:560px}#scenarios{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.success{color:var(--success)}.warning{color:var(--warning)}.error{color:var(--error)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}header p{margin:4px 0 12px}header h1{font-size:32px}.credit{margin:24px auto;font-size:12px}#watch button{flex-shrink:0}#watch h2{font-weight:700}#watch p{overflow-wrap:anywhere}#watch .actions button{width:66px}@media(max-width:400px){body{padding:16px}} </style>
+  <style>/* ===== AquaWatch — protótipo Wear OS ===== */
+:root{
+  --accent:#7abce0;          /* azul claro dos rótulos/crédito */
+  --bg-0:#05080f;
+  --bg-1:#0a1424;
+  --watch:300px;             /* tamanho do relógio */
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+html,body{height:100%;}
+body{
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:#eaf2fb;
+  background:
+    radial-gradient(1100px 700px at 70% 18%, #12243f 0%, rgba(18,36,63,0) 60%),
+    radial-gradient(900px 900px at 12% 110%, #0d1b30 0%, rgba(13,27,48,0) 55%),
+    linear-gradient(160deg, var(--bg-1) 0%, var(--bg-0) 70%);
+  min-height:100%;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* ===== Disclaimer / créditos ===== */
+.credit{
+  position:fixed;
+  top:26px;left:28px;
+  max-width:320px;
+  padding:4px 0 4px 16px;
+  border-left:1px solid rgba(122,188,224,.35);
+  z-index:50;
+}
+.credit__label{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.12em;
+  color:var(--accent);
+  opacity:.65;
+  margin-top:14px;
+}
+.credit__label:first-child{margin-top:0;}
+.credit__body{
+  font-size:14px;
+  line-height:1.5;
+  opacity:.55;
+  margin-top:4px;
+}
+.credit__cred{
+  font-size:13px;
+  line-height:1.45;
+  color:var(--accent);
+  opacity:.6;
+  margin-top:6px;
+}
+
+/* ===== Palco ===== */
+.stage{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:38px;
+  padding:48px 20px 56px;
+}
+
+/* ===== Relógio ===== */
+.device{ filter:drop-shadow(0 30px 60px rgba(0,0,0,.55)); }
+.device__bezel{
+  width:calc(var(--watch) + 22px);
+  height:calc(var(--watch) + 22px);
+  border-radius:50%;
+  padding:11px;
+  background:
+    radial-gradient(circle at 30% 25%, #2b3340, #14171d 55%, #05060a 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,.12),
+    inset 0 -6px 14px rgba(0,0,0,.7),
+    0 0 0 1px rgba(255,255,255,.04);
+}
+.viewport{
+  position:relative;
+  width:var(--watch);
+  height:var(--watch);
+  border-radius:50%;
+  overflow:hidden;
+  background:#04060c;
+  touch-action:none;          /* permite capturar swipe */
+  cursor:grab;
+  user-select:none;
+}
+.viewport:active{cursor:grabbing;}
+
+/* ===== Telas ===== */
+.screen{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  visibility:hidden;
+  will-change:transform,opacity;
+}
+.screen img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  pointer-events:none;
+}
+.screen.is-active{ opacity:1; visibility:visible; z-index:2; }
+.screen.is-entering{ z-index:3; }
+
+/* ---- animações de transição ---- */
+@keyframes eLeft {from{transform:translateX(100%)} to{transform:translateX(0)}}
+@keyframes lLeft {from{transform:translateX(0)} to{transform:translateX(-100%)}}
+@keyframes eRight{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes lRight{from{transform:translateX(0)} to{transform:translateX(100%)}}
+@keyframes eUp   {from{transform:translateY(100%)} to{transform:translateY(0)}}
+@keyframes lUp   {from{transform:translateY(0)} to{transform:translateY(-100%)}}
+@keyframes eDown {from{transform:translateY(-100%)}to{transform:translateY(0)}}
+@keyframes lDown {from{transform:translateY(0)} to{transform:translateY(100%)}}
+@keyframes eFade {from{opacity:0} to{opacity:1}}
+@keyframes lFade {from{opacity:1} to{opacity:0}}
+@keyframes eFlip {from{opacity:0;transform:scale(.9)} to{opacity:1;transform:scale(1)}}
+@keyframes lFlip {from{opacity:1;transform:scale(1)} to{opacity:0;transform:scale(1.08)}}
+@keyframes eZoom {0%{opacity:0;transform:scale(.35)} 60%{opacity:1;transform:scale(1.06)} 100%{opacity:1;transform:scale(1)}}
+@keyframes shake {10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+
+.fx-eLeft {animation:eLeft .46s var(--ease) both;}
+.fx-lLeft {animation:lLeft .46s var(--ease) both;}
+.fx-eRight{animation:eRight .46s var(--ease) both;}
+.fx-lRight{animation:lRight .46s var(--ease) both;}
+.fx-eUp   {animation:eUp .46s var(--ease) both;}
+.fx-lUp   {animation:lUp .46s var(--ease) both;}
+.fx-eDown {animation:eDown .46s var(--ease) both;}
+.fx-lDown {animation:lDown .46s var(--ease) both;}
+.fx-eFade {animation:eFade .4s ease both;}
+.fx-lFade {animation:lFade .4s ease both;}
+.fx-eFlip {animation:eFlip .4s var(--ease) both;}
+.fx-lFlip {animation:lFlip .4s var(--ease) both;}
+.fx-eZoom {animation:eZoom .55s cubic-bezier(.2,.8,.25,1) both;}
+
+/* feedback de "sem ação" naquele lado */
+@keyframes bounce {0%{transform:translateX(0)}25%{transform:translateX(var(--bx,6px)) translateY(var(--by,0))}100%{transform:translateX(0)}}
+.viewport.bounce .screen.is-active{animation:bounce .34s ease;}
+
+/* tremor no recusado */
+.device.shake{animation:shake .5s both;}
+
+/* ===== Hotspots (botões dentro das telas) ===== */
+.hotspot{
+  position:absolute;
+  z-index:5;
+  background:transparent;
+  border:0;
+  border-radius:40px;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.hotspot:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+/* ===== Anel girando (conexão) ===== */
+.spinner{
+  position:absolute;
+  inset:0;
+  z-index:6;
+  border-radius:50%;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s ease;
+  background:conic-gradient(from 0deg, rgba(122,188,224,0) 0deg, rgba(122,188,224,0) 250deg, rgba(122,188,224,.9) 330deg, #cfeaff 360deg);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+          mask:radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.spinner.show{opacity:1;animation:spin 1.1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Brilho NFC ===== */
+.nfc-flash{
+  position:absolute;inset:0;z-index:4;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, rgba(122,188,224,.55), rgba(122,188,224,0) 60%);
+  opacity:0;pointer-events:none;
+}
+.nfc-flash.ping{animation:ping .6s ease-out;}
+@keyframes ping{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
+
+/* ===== Painel ===== */
+.panel{
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  justify-content:center;
+  width:100%;
+  max-width:680px;
+}
+.panel__block{
+  flex:1 1 280px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(122,188,224,.14);
+  border-radius:16px;
+  padding:18px 20px;
+}
+.panel__title{
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#dbe9f7;
+}
+.panel__title span{color:var(--accent);opacity:.7;font-weight:500;text-transform:none;letter-spacing:0;}
+.panel__hint{font-size:13px;line-height:1.55;opacity:.62;margin:8px 0 14px;}
+.panel__hint b{color:#eaf2fb;opacity:.9;font-weight:600;}
+.panel__btns{display:flex;flex-wrap:wrap;gap:10px;}
+
+.sim,.restart{
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
+  color:#eaf2fb;
+  background:rgba(122,188,224,.10);
+  border:1px solid rgba(122,188,224,.30);
+  border-radius:999px;
+  padding:10px 16px;
+  cursor:pointer;
+  transition:transform .12s ease, background .2s ease, border-color .2s ease;
+}
+.sim:hover,.restart:hover{transform:translateY(-1px);background:rgba(122,188,224,.18);}
+.sim:active,.restart:active{transform:translateY(0);}
+.sim--ok{border-color:rgba(45,200,120,.5);}
+.sim--ok:hover{background:rgba(45,200,120,.16);}
+.sim--fail{border-color:rgba(231,90,90,.5);}
+.sim--fail:hover{background:rgba(231,90,90,.16);}
+.sim--limit{border-color:rgba(240,190,70,.5);}
+.sim--limit:hover{background:rgba(240,190,70,.16);}
+.restart{margin-top:2px;background:transparent;}
+
+/* ===== Responsivo ===== */
+@media (max-width:600px){
+  .credit{display:none;}              /* some no mobile p/ não atrapalhar */
+  :root{--watch:min(72vw,290px);}
+  .stage{gap:28px;padding:30px 16px 40px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;}
+}
+
+:root{--watch:min(78vw,340px);--primary:#00c7f9;--surface:#123047;--text:#f6f7f8;--secondary:#b2c4d2}body{font-family:Roboto,Inter,system-ui,sans-serif}.stage{gap:24px;padding:32px 16px;min-height:80dvh}.credit{position:static;display:block;max-width:680px;margin:24px auto;padding:0 16px;border-left:0}.credit__body,.credit__cred,.credit__label{opacity:1}.credit__body{color:#d4e1ec}.device{position:relative}.viewport{background:linear-gradient(145deg,#10354b,#092338 60%,#051526);display:grid;place-items:center}.screen-content,#watch{width:240px;height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transform:scale(var(--scale,1));text-align:center}#watch h2{font-size:16px;max-width:150px}#watch p{font-size:13px;max-width:148px;color:var(--secondary)}#watch button{width:138px;min-height:48px;flex-shrink:0;border:0;border-radius:24px;background:var(--surface);color:var(--text);font:500 14px Roboto,system-ui;cursor:pointer}#watch button.primary{background:var(--primary);color:#080d11;font-weight:700}#watch.menu button{width:115px}#watch .step,#watch .actions{display:flex;gap:4px}#watch .step button{width:48px}#watch .actions button{width:66px}#watch button:disabled{opacity:.55}button:focus-visible,summary:focus-visible,.viewport:focus-visible{outline:2px solid var(--primary);outline-offset:2px}.status-icon{font-size:18px}.success{color:#12bcb2}.error{color:#ff7777}.warning{color:#ffc20a}.crown{position:absolute;right:-13px;top:40%;width:18px;height:48px;border-radius:5px;background:linear-gradient(#5b6570,#252c35);border:1px solid #67717d;cursor:pointer}.tools{max-width:520px;width:100%;color:#d4e1ec;font-size:14px}.tools summary{cursor:pointer;padding:12px;text-align:center}.tools p{line-height:1.5;margin:8px 0}.tools button,#language{background:#123047;color:#f6f7f8;border:1px solid #47657b;border-radius:24px;padding:10px 14px;min-height:44px;cursor:pointer}.tools button:disabled{opacity:.45}.tools #scenarios{display:flex;flex-wrap:wrap;gap:8px}.nfc{box-shadow:inset 0 0 35px #00c7f9}.screen-content{animation:appear .18s ease}@keyframes appear{from{opacity:.5}to{opacity:1}}@media(max-width:600px){.credit{display:block}.stage{min-height:75dvh}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
 </head>
 <body>
 
   <!-- Disclaimer / créditos (canto superior esquerdo) -->
   
 
-  <main class="stage">
-    <header><h1>AquaWatch</h1><p>Wear OS · Independent concept / Conceito independente</p><button id="language" type="button">English</button></header>
-    <div class="device"><div class="viewport" id="viewport" aria-label="AquaWatch"><section id="watch" aria-live="polite"><h2>AquaWatch</h2><p>Bitcoin no seu pulso</p><button class="primary" type="button" id="initialConnect">Conectar carteira</button></section></div></div>
-    <section class="panel"><h2 id="scenarioTitle">Cenários de demonstração</h2><div id="scenarios"></div><noscript>Ative o JavaScript para usar a demonstração interativa.</noscript><p id="build" style="font-size:12px">Build AW-04 · Interface conceitual</p><p id="hint">Use Tab e Enter para navegar. Nenhum pagamento real é realizado.</p></section>
-  </main><aside class="credit" aria-label="Aviso e créditos do projeto">
+  <main class="stage"><div class="device"><div class="device__bezel"><div class="viewport" id="viewport" tabindex="0" aria-label="AquaWatch"><section id="watch" aria-live="polite"><h2>AquaWatch</h2><p>Bitcoin no seu pulso</p></section></div></div><button class="crown" id="crown" aria-label="Digital crown"></button></div><details class="tools"><summary>Simulação / Simulation</summary><p id="hint"></p><p id="scenarioTitle"></p><div id="scenarios"></div><p><button id="restart">Reiniciar / Restart</button> <button id="language">English</button></p><noscript>Ative o JavaScript / Enable JavaScript.</noscript></details></main><aside class="credit" aria-label="Aviso e créditos do projeto">
     <span class="credit__label">PT</span>
     <p class="credit__body">Produto fictício. Este conceito não possui vínculo oficial com AQUA ou JAN3. Criado para fins de estudo em Wear OS. Caso necessário, será removido do case study.</p>
     <p class="credit__cred">AquaWatch Concept · Trícia Linewberg, UX Designer</p>
@@ -28,12 +272,12 @@
     <p class="credit__body">Fictional product. This concept is not affiliated with AQUA or JAN3. Created for study purposes in Wear OS. If necessary, it will be removed from the case study.</p>
     <p class="credit__cred">AquaWatch Concept · Trícia Linewberg, UX Designer</p>
   </aside>
-  <script>(()=>{"use strict";let lang=0,state="welcome",pending=false,paid=false,limit=200000,draft=200000;const $=id=>document.getElementById(id),tr=(a,b)=>lang?b:a;const data={
+  <script>(()=>{"use strict";let lang=0,state="welcome",pending=false,paid=false,amount=12500,outcome="ok",timer=0,limit=200000,draft=200000;let keyboard=false;const $=id=>document.getElementById(id),tr=(a,b)=>lang?b:a;const data={
 welcome:["AquaWatch","AquaWatch","Bitcoin no seu pulso","Bitcoin on your wrist",[["Conectar carteira","Connect wallet","pairing"]]],
 pairing:["Conectando","Pairing","Confirme no celular","Confirm on phone",[["Simular aprovação","Simulate approval","paired"],["Cancelar","Cancel","welcome"]]],
 paired:["Conectado","Connected","Carteira vinculada","Wallet paired",[["Continuar","Continue","balance"]]],
 balance:["Saldo","Balance","850.000 sats","850,000 sats",[["Pagar","Pay","request"],["Opções","Wallet options","menu"]]],
-btc:["Saldo BTC","BTC balance","0.0082000000 BTC","0.0082000000 BTC",[["Pagar","Pay","request"],["Mostrar sats","Show sats","balance"]]],
+btc:["Saldo BTC","BTC balance","0.00850000 BTC","0.00850000 BTC",[["Pagar","Pay","request"],["Mostrar sats","Show sats","balance"]]],
 menu:["","","","",[["Limite","Payment limit","limit"],["Mostrar BTC","Show BTC","btc"],["Ocultar saldo","Hide balance","privacy"],["Histórico","History","history"]]],
 history:["Histórico","History","− 12.500 sats","− 12,500 sats",[["Próxima","Next transaction","empty"],["Voltar","Back","balance"]]],
 empty:["Sem atividade","No activity","Fim do histórico","End of history",[["Voltar","Back","balance"]]],
@@ -49,6 +293,7 @@ failed:["Pagamento falhou","Payment failed","Verifique o status","Check status",
 offline:["Sem conexão","Offline","Celular desconectado","Phone disconnected",[["Reconectar","Reconnect","pairing"],["Voltar","Back","balance"]]],
 privacy:["Saldo oculto","Balance hidden","••••••","••••••",[["Mostrar saldo","Show balance","balance"],["Bloquear","Lock","lock"]]],
 lock:["Bloquear carteira?","Lock wallet?","","",[["Bloquear","Lock","welcome"],["Cancelar","Cancel","privacy"]]]
-};function button(a,b,to,primary=false){const el=document.createElement("button");el.type="button";el.textContent=tr(a,b);if(primary)el.className="primary";el.onclick=()=>go(to);return el}function go(to){if(to==="limit"&&state==="menu"){draft=limit;to=draft===2500000?"increased":"limit"}if(to==="request"&&pending)to="unknown";if(to==="request"&&paid)to="updated";if(to==="pending")pending=true;if(to==="success"){pending=false;paid=true}if(to==="failed")pending=false;if(to==="welcome"){pending=false;paid=false;limit=200000;draft=200000}state=to;render(true)}function render(focus=false){const w=$("watch");w.replaceChildren();w.className=state==="menu"?"menu":"";if(state==="limit"||state==="increased"){const h=document.createElement("h2");h.textContent=tr("Limite de pagamento","Payment limit");const amount=document.createElement("strong");amount.textContent=state==="limit"?"200,000":"250,000";const step=document.createElement("div");step.className="step";const minus=button("−","−","limit"),plus=button("+","+","increased");minus.disabled=state==="limit";plus.disabled=state==="increased";step.append(minus,plus);const actions=document.createElement("div");actions.className="actions";const save=button("Salvar","Save","menu",true);save.onclick=()=>{limit=state==="increased"?2500000:200000;go("menu")};actions.append(button("Voltar","Back","menu"),save);w.append(h,amount,step,actions)}else{const d=data[state];if(d[0]){const h=document.createElement("h2");h.textContent=tr(d[0],d[1]);h.className=state==="success"?"success":state==="failed"?"error":["unknown","above","offline"].includes(state)?"warning":"";w.append(h)}if(d[2]){const p=document.createElement("p");p.textContent=state==="balance"&&paid?tr("837.500 sats","837,500 sats"):tr(d[2],d[3]);w.append(p)}d[4].forEach((a,i)=>w.append(button(...a,i===0&&state!=="menu")))}if(focus)w.querySelector("button:not(:disabled)")?.focus();document.documentElement.lang=lang?"en":"pt-BR";$("language").textContent=lang?"Português":"English";$("scenarioTitle").textContent=tr("Cenários de demonstração","Demo scenarios");$("hint").textContent=tr("Use Tab e Enter. Nenhum pagamento real.","Use Tab and Enter. No real payments.");$("scenarios").replaceChildren(...[["Reiniciar","Restart","welcome"],["Acima do limite","Above limit","above"],["Confirmado","Confirmed","success"],["Falha","Failed","failed"],["Sem conexão","Offline","offline"],["Status desconhecido","Unknown status","unknown"]].map(a=>button(...a)))}$("language").onclick=()=>{lang=1-lang;render()};render();document.getElementById("build").textContent="Build AW-04 · JS OK";})();</script>
+};function button(a,b,to,primary=false){const el=document.createElement("button");el.type="button";el.textContent=tr(a,b);if(primary)el.className="primary";el.onclick=()=>go(to);return el}function go(to){clearTimeout(timer);if(to==="request"&&!pending&&amount>limit)to="above";if(to==="limit"&&state==="menu"){draft=limit;to=draft===250000?"increased":"limit"}if(to==="request"&&pending)to="unknown";if(to==="request"&&paid)to="updated";if(to==="pending")pending=true;if(to==="success"){pending=false;paid=true}if(to==="failed")pending=false;if(to==="welcome"){pending=false;paid=false;amount=12500;outcome="ok";limit=200000;draft=200000}state=to;render(true);if(to==="pending"&&outcome!=="unknown")timer=setTimeout(()=>go(outcome==="fail"?"failed":"success"),1800);}function render(focus=false){const w=$("watch");w.replaceChildren();w.className=(state==="menu"?"menu ":"")+"screen-content";if(state==="limit"||state==="increased"){const h=document.createElement("h2");h.textContent=tr("Limite de pagamento","Payment limit");const amount=document.createElement("strong");amount.textContent=state==="limit"?"200,000":"250,000";const step=document.createElement("div");step.className="step";const minus=button("−","−","limit"),plus=button("+","+","increased");minus.disabled=state==="limit";plus.disabled=state==="increased";step.append(minus,plus);const actions=document.createElement("div");actions.className="actions";const save=button("Salvar","Save","menu",true);save.onclick=()=>{limit=state==="increased"?250000:200000;go("menu")};actions.append(button("Voltar","Back","menu"),save);w.append(h,amount,step,actions)}else{const d=data[state];if(d[0]){const h=document.createElement("h2");h.textContent=tr(d[0],d[1]);h.className=state==="success"?"success":state==="failed"?"error":["unknown","above","offline"].includes(state)?"warning":"";w.append(h)}if(d[2]){const p=document.createElement("p");p.textContent=state==="balance"&&paid?(850000-amount).toLocaleString(lang?"en-US":"pt-BR")+" sats":(state==="updated"?(850000-amount).toLocaleString(lang?"en-US":"pt-BR")+" sats":state==="btc"?((850000-(paid?amount:0))/1e8).toFixed(8)+" BTC":["request","review","success"].includes(state)?amount.toLocaleString(lang?"en-US":"pt-BR")+" sats":tr(d[2],d[3]));w.append(p)}d[4].forEach((a,i)=>w.append(button(...a,i===0&&state!=="menu")));if(["pending","success","failed","unknown"].includes(state)){const icon=document.createElement("span");icon.className="status-icon "+(state==="success"?"success":state==="failed"?"error":"warning");icon.setAttribute("aria-hidden","true");icon.textContent=state==="success"?"✓":state==="pending"?"◷":"!";w.prepend(icon)}}if(focus&&keyboard)w.querySelector("button:not(:disabled)")?.focus();document.documentElement.lang=lang?"en":"pt-BR";$("language").textContent=lang?"Português":"English";$("scenarioTitle").textContent=tr("Cenários de demonstração","Demo scenarios");$("hint").textContent=tr("Use Tab e Enter. Nenhum pagamento real.","Use Tab and Enter. No real payments.");$("scenarios").replaceChildren(...[["Aprovar","Approve","ok"],["Recusar","Decline","fail"],["Acima do limite","Above limit","limit"],["Status incerto","Unknown status","unknown"],["Sem conexão","Offline","offline"]].map(([a,b,k])=>{const el=document.createElement("button");el.textContent=tr(a,b);el.disabled=!["balance","btc","updated"].includes(state)||pending||paid;el.onclick=()=>{if(k==="offline"){go("offline");return}amount=k==="limit"?limit+50000:12500;outcome=k==="fail"?"fail":k==="unknown"?"unknown":"ok";$("viewport").classList.add("nfc");setTimeout(()=>$("viewport").classList.remove("nfc"),600);go("request")};return el}));$("hint").textContent=tr("Deslize no relógio ou use as setas. Toque no saldo para alternar a unidade.","Swipe the watch or use arrow keys. Tap the balance to switch units.");}const flow={balance:{left:"history",up:"menu",tap:"btc"},btc:{left:"history",up:"menu",tap:"balance"},history:{left:"limit",right:"balance",up:"empty"},empty:{down:"history",right:"balance"},limit:{left:"privacy",right:"history"},increased:{right:"history"},privacy:{right:"limit",down:"balance"},menu:{down:"balance"},updated:{left:"history",up:"menu",tap:"btc"}};function gesture(d){const next=flow[state]?.[d];if(next)go(next)}let point=null;const vp=$("viewport");vp.addEventListener("pointerdown",e=>{keyboard=false;if(!e.target.closest("button"))point=[e.clientX,e.clientY]});vp.addEventListener("pointercancel",()=>point=null);window.addEventListener("pointerup",e=>{if(!point)return;const dx=e.clientX-point[0],dy=e.clientY-point[1];point=null;gesture(Math.max(Math.abs(dx),Math.abs(dy))<25?"tap":Math.abs(dx)>Math.abs(dy)?dx<0?"left":"right":dy<0?"up":"down")});vp.addEventListener("keydown",e=>{keyboard=true;const d={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}[e.key];if(d){e.preventDefault();gesture(d)}});$("crown").onclick=()=>{if(["balance","btc","updated"].includes(state))go("menu");else if(flow[state]&&!pending)go("balance")};$("restart").onclick=()=>go("welcome");$("language").onclick=()=>{lang=1-lang;render()};render();})();
+const vpSize=document.getElementById("viewport");new ResizeObserver(()=>vpSize.style.setProperty("--scale",vpSize.clientWidth/240)).observe(vpSize);</script>
 </body>
 </html>
